@@ -1,8 +1,6 @@
-# Astro on Netlify Platform Starter
+# Project NexusK
 
-[Live Demo](https://astro-platform-starter.netlify.app/)
-
-A modern starter based on Astro.js, Tailwind, and [Netlify Core Primitives](https://docs.netlify.com/core/overview/#develop) (Edge Functions, Image CDN, Blobs).
+A modern Astro.js site with Tailwind CSS, React islands, and Cloudflare Workers deployment.
 
 ## Astro Commands
 
@@ -17,9 +15,22 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
-## Deploying to Netlify
+## Deploying to Cloudflare Workers
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/netlify-templates/astro-platform-starter)
+This project uses [`@astrojs/cloudflare`](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) and the Cloudflare CLI (`cf`).
+
+```bash
+npm run build
+npx cf deploy --prebuilt
+```
+
+Or in one step:
+
+```bash
+npm run deploy
+```
+
+`cloudflare.config.ts` holds the Worker configuration. Authenticate once with `npx cf auth login` before the first deploy.
 
 ## Developing Locally
 
@@ -30,10 +41,10 @@ All commands are run from the root of the project, from a terminal:
 
 1. Clone this repository, then run `npm install` in its root directory.
 
-2. Recommended: link your local repository to a Netlify project. This will ensure you're using the same runtime version for both local development and your deployed project.
+2. Authenticate the Cloudflare CLI so you can preview and deploy to Cloudflare:
 
 ```
-netlify link
+npx cf auth login
 ```
 
 3. Run the Astro.js development server:

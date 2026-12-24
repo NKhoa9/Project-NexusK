@@ -1,0 +1,103 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="The Large Number Ladder" description="An interactive guide to multiplication, exponentiation, tetration, and pentation." >
+    <div class="mx-auto max-w-6xl">
+        <a href="/projects" class="mb-6 inline-block text-sm text-white/60 no-underline hover:text-white">← Projects</a>
+        <header class="mb-9 max-w-3xl">
+            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">A journey up the hyperoperation ladder</p>
+            <h1 class="mb-3">The Large Number Ladder</h1>
+            <p class="text-lg text-white/60">Each rung repeats the operation below it. Start with a small base and watch ordinary arithmetic climb into numbers too large to write down.</p>
+        </header>
+
+        <section class="mb-7 rounded-2xl border border-white/10 bg-black/30 p-5 sm:p-7" aria-labelledby="controls-title">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div><h2 id="controls-title" class="text-xl">Set your numbers</h2><p class="mt-1 text-sm text-white/50">The same base and repeat count are used on every rung.</p></div>
+                <div class="flex flex-wrap gap-2" aria-label="Presets">
+                    <button type="button" class="preset btn btn-outline !px-3 !py-2 text-xs" data-base="2" data-count="5">Tiny: 2, 5</button>
+                    <button type="button" class="preset btn btn-outline !px-3 !py-2 text-xs" data-base="3" data-count="4">Classic: 3, 4</button>
+                    <button type="button" class="preset btn btn-outline !px-3 !py-2 text-xs" data-base="10" data-count="3">Big: 10, 3</button>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label class="text-sm text-white/65">Base <span class="text-white/40">(2–10)</span><input id="base" class="mt-2 w-full" type="number" min="2" max="10" step="1" value="3" /></label>
+                <label class="text-sm text-white/65">Repeat count <span class="text-white/40">(1–6)</span><input id="count" class="mt-2 w-full" type="number" min="1" max="6" step="1" value="4" /></label>
+                <button id="update" class="btn" type="button">Build the ladder <span aria-hidden="true">↗</span></button>
+            </div>
+            <p id="input-note" class="mt-3 min-h-5 text-xs text-white/45" aria-live="polite">Try changing either value; the ladder updates instantly.</p>
+        </section>
+
+        <div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Climb the ladder</h2><p id="summary" class="text-right text-xs text-white/45">Base 3 · repeat 4 times</p></div>
+        <ol id="ladder" class="grid gap-3" aria-live="polite"></ol>
+        <footer class="mt-7 grid gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:grid-cols-2 sm:p-6">
+            <div><h2 class="text-lg">How to read it</h2><p class="mt-2 text-sm leading-relaxed text-white/60">The arrow notation <code>a ↑ⁿ b</code> is Knuth’s shorthand for hyperoperations: one more arrow means the previous operation is repeated. So <code>a ↑↑ b</code> is a power tower with <code>b</code> copies of <code>a</code>.</p></div>
+            <div><h2 class="text-lg">A note on size</h2><p class="mt-2 text-sm leading-relaxed text-white/60">Exact values are shown when practical. For enormous results, the display switches to scientific or symbolic notation instead of trying to allocate an impossible amount of memory. Tetration towers are right-associated: <code>3 ↑↑ 3 = 3^(3^3)</code>.</p></div>
+        </footer>
+    </div>
+</Layout>
+
+<style>
+    :global(.rung) { position:relative; overflow:hidden; border:1px solid rgb(255 255 255 / .1); border-radius:1rem; background:rgb(0 0 0 / .28); padding:1.1rem 1.25rem; }
+    :global(.rung::before) { content:''; position:absolute; inset:0 auto 0 0; width:3px; background:var(--rung-color); opacity:.85; }
+    :global(.rung-head) { display:flex; align-items:center; gap:.8rem; }
+    :global(.rung-number) { display:grid; width:2rem; height:2rem; flex:none; place-items:center; border:1px solid color-mix(in srgb,var(--rung-color),transparent 55%); border-radius:999px; color:var(--rung-color); font-size:.8rem; font-weight:700; }
+    :global(.rung-equation) { color:rgb(255 255 255 / .52); font-size:.85rem; }
+    :global(.rung-result) { overflow-wrap:anywhere; padding-left:2.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.05rem; line-height:1.7; color:white; }
+    :global(.rung-detail) { padding-left:2.8rem; color:rgb(255 255 255 / .42); font-size:.72rem; }
+    @media (min-width:640px) { :global(.rung) { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,1.3fr); align-items:center; gap:.5rem 1rem; padding:1.2rem 1.5rem; } :global(.rung-result),:global(.rung-detail) { grid-column:2; padding-left:0; } :global(.rung-head) { grid-row:1 / span 2; } }
+</style>
+
+<script>
+    const baseInput = document.querySelector<HTMLInputElement>('#base')!;
+    const countInput = document.querySelector<HTMLInputElement>('#count')!;
+    const ladder = document.querySelector<HTMLOListElement>('#ladder')!;
+    const note = document.querySelector<HTMLParagraphElement>('#input-note')!;
+    const summary = document.querySelector<HTMLParagraphElement>('#summary')!;
+    const rungs = [
+        { name: 'Multiplication', symbol: '×', color: '#f67280', explain: 'Repeated addition: a × n adds a to itself n times.' },
+        { name: 'Exponentiation', symbol: '^', color: '#f6b26b', explain: 'Repeated multiplication: a raised to n.' },
+        { name: 'Tetration', symbol: '↑↑', color: '#a6d189', explain: 'Repeated exponentiation: a power tower n levels tall.' },
+        { name: 'Pentation', symbol: '↑↑↑', color: '#8caaee', explain: 'Repeated tetration: tetration iterated n times.' }
+    ];
+    const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+
+    function evaluate(base: number, count: number, rung: number): { value: string; detail: string } {
+        if (rung === 0) return { value: `${base} × ${count} = ${base * count}`, detail: rungs[rung].explain };
+        if (rung === 1) {
+            const n = BigInt(base) ** BigInt(count);
+            if (n.toString().length <= 24) return { value: `${base}<sup>${count}</sup> = ${n.toString()}`, detail: `${n.toString().length.toLocaleString()} digits · exact` };
+            const log10 = count * Math.log10(base), digits = Math.floor(log10) + 1;
+            const mantissa = 10 ** (log10 - Math.floor(log10));
+            return { value: `${base}<sup>${count}</sup> ≈ ${mantissa.toPrecision(7)} × 10<sup>${Math.floor(log10)}</sup>`, detail: `About ${digits.toLocaleString()} digits · scientific notation` };
+        }
+        if (rung === 2) {
+            if (base === 2 && count <= 4) {
+                let n = 2n;
+                for (let i = 1; i < count; i++) n = 2n ** n;
+                return { value: `${base} ↑↑ ${count} = ${n.toString()}`, detail: `${n.toString().length.toLocaleString()} digits · exact` };
+            }
+            if (base === 3 && count <= 2) { const n = count === 1 ? 3 : 3 ** 3; return { value: `${base} ↑↑ ${count} = ${n}`, detail: 'Power tower · exact' }; }
+            if (base === 10 && count === 2) return { value: '10 ↑↑ 2 = 10<sup>10</sup>', detail: 'A one followed by ten billion zeroes · symbolic' };
+            return { value: `${base} ↑↑ ${count}`, detail: `A right-associated tower of ${count} ${base}s · far too large to expand` };
+        }
+        if (base === 2 && count <= 2) return { value: `2 ↑↑↑ ${count} = ${count === 1 ? '2' : '2 ↑↑ 2 = 4'}`, detail: 'Pentation · exact' };
+        return { value: `${base} ↑↑↑ ${count}`, detail: `Tetration iterated ${count} times · symbolic notation` };
+    }
+
+    function render() {
+        const base = Number(baseInput.value), count = Number(countInput.value);
+        const valid = Number.isInteger(base) && base >= 2 && base <= 10 && Number.isInteger(count) && count >= 1 && count <= 6;
+        if (!valid) { note.textContent = 'Choose a whole-number base from 2 to 10 and repeat count from 1 to 6.'; return; }
+        note.textContent = 'Try changing either value; the ladder updates instantly.';
+        summary.textContent = `Base ${base} · repeat ${count} time${count === 1 ? '' : 's'}`;
+        ladder.innerHTML = rungs.map((rung, i) => {
+            const result = evaluate(base, count, i);
+            return `<li class="rung" style="--rung-color:${rung.color}"><div class="rung-head"><span class="rung-number">${i + 1}</span><div><div class="font-semibold">${rung.name}</div><div class="rung-equation">${i === 0 ? `${base} × ${count}` : `${base} ${rung.symbol} ${count}`}</div></div></div><div class="rung-result">${result.value}</div><div class="rung-detail">${escapeHtml(result.detail)}</div></li>`;
+        }).join('');
+    }
+    baseInput.addEventListener('input', render); countInput.addEventListener('input', render);
+    document.querySelector('#update')?.addEventListener('click', render);
+    document.querySelectorAll<HTMLButtonElement>('.preset').forEach(button => button.addEventListener('click', () => { baseInput.value = button.dataset.base!; countInput.value = button.dataset.count!; render(); }));
+    render();
+</script>

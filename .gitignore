@@ -20,5 +20,7 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-# Local Netlify folder
-.netlify
+# Local Cloudflare Workers state
+.cloudflare/
+.wrangler/
+.dev.vars
