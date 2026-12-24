@@ -12,7 +12,7 @@ export interface NavSection {
 }
 
 /** Top-level links shown directly in the header. */
-export const primaryLinks: NavLink[] = [];
+export const primaryLinks: NavLink[] = [{ label: 'About', href: '/about' }];
 
 /** Grouped sections: rendered as header dropdowns and as hub pages. */
 export const sections: NavSection[] = [
@@ -23,7 +23,8 @@ export const sections: NavSection[] = [
         items: [
             { label: 'Christmas SP!', href: '/christmas-sp' },
             { label: 'RR embed', href: '/random/rrembed', description: 'You know exactly what this is.' },
-            { label: 'Calculonton', href: '/random/calculonton', description: 'The world’s most advanced calculator™.' }
+            { label: 'Calculonton', href: '/random/calculonton', description: 'The world’s most advanced calculator™.' },
+            { label: 'Gamgem', href: '/random/gamgem', description: 'Random stuff' }
         ]
     },
     {
@@ -32,6 +33,7 @@ export const sections: NavSection[] = [
         description: 'Real projects live here. Eventually.',
         items: [
             { label: 'Grouped Stats', href: '/projects/grouped-stats', description: 'Work with grouped frequency statistics.' },
+            { label: 'The Large Number Ladder', href: '/projects/large-number-ladder', description: 'Explore multiplication, exponentiation, tetration, and pentation.' },
             { label: 'GeMicro-wth', href: '/projects/gemicro-wth', description: 'A local-first chat workspace with GeMicro (Gehihi).' },
             { label: 'Gehihi ↔ Discord', href: '/projects/gehihi-discord', description: 'Try the Gehihi-powered Discord bot.' }
         ]

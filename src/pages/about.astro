@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { socialLinks } from '../data/navigation';
+---
+
+<Layout title="About" description="Technical background, selected projects, and work availability.">
+    <div class="mx-auto max-w-4xl">
+        <header class="mb-10 border-b border-white/10 pb-8">
+            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">About</p>
+            <h1 class="mb-4 text-6xl sm:text-7xl">About me</h1>
+            <p class="max-w-3xl text-lg leading-relaxed text-white/65">
+                My name is Lukas, and I’m currently studying Information Technology at UET-VNU. I’m working toward a career as a software engineer, with interests in developing applications, software, tools, and games across different platforms.
+            </p>
+            <p class="mt-4 max-w-3xl leading-relaxed text-white/55">
+                I’m building my foundations in programming, software development, and system architecture through coursework and hands-on projects. I’m interested in making useful software with clear interfaces and dependable behavior, and in learning how its different parts fit together.
+            </p>
+            <p class="mt-5 inline-flex rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-sm font-medium text-emerald-200">
+                Open to work · available for hire
+            </p>
+        </header>
+
+        <section class="mb-10" aria-labelledby="work-title">
+            <h2 id="work-title" class="mb-4 text-xl">Selected work</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <article class="rounded-xl border border-white/10 bg-black/25 p-5">
+                    <h3 class="font-semibold">Gehihi ↔ Discord</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-white/60">A Gemini-powered Discord bot with chat and voice features.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="grid gap-6 border-t border-white/10 pt-7 sm:grid-cols-2">
+            <div>
+                <h2 class="mb-4 text-xl">Skills and tech stacks</h2>
+                <div class="space-y-4 text-sm leading-relaxed text-white/60">
+                    <div>
+                        <h3 class="mb-1 font-semibold text-white/85">Knowledge</h3>
+                        <p>Programming fundamentals, software development, and introductory system architecture. Currently studying Information Technology at UET-VNU.</p>
+                    </div>
+                    <div>
+                        <h3 class="mb-1 font-semibold text-white/85">Tech stack</h3>
+                        <p>Web fundamentals: HTML, CSS, and JavaScript. Also C, C++, Python, SQL, and shell scripting with Bash.</p>
+                    </div>
+                    <div>
+                        <h3 class="mb-1 font-semibold text-white/85">AI</h3>
+                        <p>I use AI to fill gaps in my knowledge and help develop software in languages I’m less familiar with. I review its suggestions and research important details thoroughly, treating AI as a development tool rather than a substitute for my own understanding and judgment.</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h2 class="mb-3 text-xl">Work and contact</h2>
+                <p class="text-sm leading-relaxed text-white/60">I’m open to work and available for hire. You can also contact me via my socials in the footer.</p>
+                <p class="mt-3 text-sm text-white/60">Email: <a href={socialLinks.find((link) => link.label === 'Github')?.href} target="_blank" rel="noopener noreferrer" class="text-primary">Visit my Github profile</a></p>
+            </div>
+        </section>
+    </div>
+</Layout>
