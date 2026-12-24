@@ -32,15 +32,6 @@ const { pathname } = Astro.url;
             class="order-3 -mx-5 hidden w-[calc(100%+2.5rem)] flex-col gap-1 border-b border-white/10 bg-black/95 p-4 sm:-mx-8 sm:w-[calc(100%+4rem)] md:order-none md:mx-0 md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0"
         >
             {
-                primaryLinks.map((link) => (
-                    <li>
-                        <a href={link.href} class="nav-link no-underline hover:no-underline" aria-current={isActive(pathname, link.href) ? 'page' : undefined}>
-                            {link.label}
-                        </a>
-                    </li>
-                ))
-            }
-            {
                 sections.map((section) => (
                     <li class="group relative">
                         <a href={section.href} class="nav-link inline-flex items-center gap-1 no-underline hover:no-underline" aria-current={isActive(pathname, section.href) ? 'page' : undefined}>
@@ -69,6 +60,15 @@ const { pathname } = Astro.url;
                                 )}
                             </ul>
                         </div>
+                    </li>
+                ))
+            }
+            {
+                primaryLinks.map((link) => (
+                    <li>
+                        <a href={link.href} class="nav-link no-underline hover:no-underline" aria-current={isActive(pathname, link.href) ? 'page' : undefined}>
+                            {link.label}
+                        </a>
                     </li>
                 ))
             }

@@ -43,9 +43,10 @@ import Layout from '../../layouts/Layout.astro';
     :global(.rung-head) { display:flex; align-items:center; gap:.8rem; }
     :global(.rung-number) { display:grid; width:2rem; height:2rem; flex:none; place-items:center; border:1px solid color-mix(in srgb,var(--rung-color),transparent 55%); border-radius:999px; color:var(--rung-color); font-size:.8rem; font-weight:700; }
     :global(.rung-equation) { color:rgb(255 255 255 / .52); font-size:.85rem; }
-    :global(.rung-result) { overflow-wrap:anywhere; padding-left:2.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.05rem; line-height:1.7; color:white; }
+    :global(.rung-result) { overflow-wrap:anywhere; padding-left:2.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1rem; line-height:1.7; color:white; }
+    :global(.rung-expansion) { overflow-wrap:anywhere; padding-left:2.8rem; color:rgb(255 255 255 / .63); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.82rem; line-height:1.7; }
     :global(.rung-detail) { padding-left:2.8rem; color:rgb(255 255 255 / .42); font-size:.72rem; }
-    @media (min-width:640px) { :global(.rung) { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,1.3fr); align-items:center; gap:.5rem 1rem; padding:1.2rem 1.5rem; } :global(.rung-result),:global(.rung-detail) { grid-column:2; padding-left:0; } :global(.rung-head) { grid-row:1 / span 2; } }
+        @media (min-width:640px) { :global(.rung) { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,1.3fr); align-items:center; gap:.35rem 1rem; padding:1.2rem 1.5rem; } :global(.rung-result),:global(.rung-expansion),:global(.rung-detail) { grid-column:2; padding-left:0; } :global(.rung-head) { grid-row:1 / span 3; } }
 </style>
 
 <script>
@@ -62,27 +63,35 @@ import Layout from '../../layouts/Layout.astro';
     ];
     const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 
-    function evaluate(base: number, count: number, rung: number): { value: string; detail: string } {
-        if (rung === 0) return { value: `${base} × ${count} = ${base * count}`, detail: rungs[rung].explain };
+    function evaluate(base: number, count: number, rung: number): { value: string; expansion: string; detail: string } {
+        if (rung === 0) return { value: `${base} × ${count} = ${base * count}`, expansion: `${Array.from({ length: count }, () => base).join(' + ')} = ${base * count}`, detail: 'Multiplication is repeated addition.' };
         if (rung === 1) {
             const n = BigInt(base) ** BigInt(count);
-            if (n.toString().length <= 24) return { value: `${base}<sup>${count}</sup> = ${n.toString()}`, detail: `${n.toString().length.toLocaleString()} digits · exact` };
+            const repeated = Array.from({ length: count }, () => base).join(' × ');
+            if (n.toString().length <= 24) return { value: `${base}<sup>${count}</sup> = ${n.toString()}`, expansion: `${repeated} = ${n.toString()}<br><span class="text-white/40">For example: ${base} × ${base} = ${Array.from({ length: base }, () => base).join(' + ')} = ${base * base}</span>`, detail: 'Exponentiation is repeated multiplication.' };
             const log10 = count * Math.log10(base), digits = Math.floor(log10) + 1;
             const mantissa = 10 ** (log10 - Math.floor(log10));
-            return { value: `${base}<sup>${count}</sup> ≈ ${mantissa.toPrecision(7)} × 10<sup>${Math.floor(log10)}</sup>`, detail: `About ${digits.toLocaleString()} digits · scientific notation` };
+            return { value: `${base}<sup>${count}</sup> ≈ ${mantissa.toPrecision(7)} × 10<sup>${Math.floor(log10)}</sup>`, expansion: `${repeated} · each multiplication is repeated addition`, detail: `About ${digits.toLocaleString()} digits · scientific notation` };
         }
         if (rung === 2) {
             if (base === 2 && count <= 4) {
                 let n = 2n;
                 for (let i = 1; i < count; i++) n = 2n ** n;
-                return { value: `${base} ↑↑ ${count} = ${n.toString()}`, detail: `${n.toString().length.toLocaleString()} digits · exact` };
+                return { value: `${base} ↑↑ ${count} = ${n.toString()}`, expansion: `${Array.from({ length: count }, () => base).join(' ^ ')} <span class="text-white/40">(evaluate from the top down)</span>`, detail: `${n.toString().length.toLocaleString()} digits · exact` };
             }
-            if (base === 3 && count <= 2) { const n = count === 1 ? 3 : 3 ** 3; return { value: `${base} ↑↑ ${count} = ${n}`, detail: 'Power tower · exact' }; }
-            if (base === 10 && count === 2) return { value: '10 ↑↑ 2 = 10<sup>10</sup>', detail: 'A one followed by ten billion zeroes · symbolic' };
-            return { value: `${base} ↑↑ ${count}`, detail: `A right-associated tower of ${count} ${base}s · far too large to expand` };
+            if (count === 1) return { value: `${base} ↑↑ 1 = ${base}`, expansion: 'One copy of the base.', detail: 'Height 1 is just the base.' };
+            const tower = Array.from({ length: count }, () => `${base}`).join(' ^ ');
+            if (base === 3 && count === 2) return { value: '3 ↑↑ 2 = 27', expansion: '3 ^ 3 = 3 × 3 × 3 = 27', detail: 'Tetration repeats exponentiation.' };
+            if (base === 3 && count === 3) return { value: '3 ↑↑ 3 = 3<sup>27</sup> = 7,625,597,484,987', expansion: '3 ^ (3 ^ 3) = 3 ^ 27', detail: 'Evaluate the tower from the top down.' };
+            if (base === 3 && count === 4) return { value: '3 ↑↑ 4 = 3<sup>7,625,597,484,987</sup> ≈ 10<sup>3,637,833,287,820</sup>', expansion: '3 ^ (3 ^ (3 ^ 3)) = 3 ^ 27 = 7,625,597,484,987 <span class="text-white/40">(top exponent)</span>', detail: 'The result has about 3.64 trillion digits.' };
+            if (base === 10 && count === 2) return { value: '10 ↑↑ 2 = 10<sup>10</sup>', expansion: '10 ^ 10 = 10 × 10 × … × 10 <span class="text-white/40">(10 factors)</span>', detail: 'A one followed by ten zeroes · exact in power notation' };
+            return { value: `${base} ↑↑ ${count} = ${base}<sup>${base} ↑↑ ${count - 1}</sup>`, expansion: `${base} ^ (${tower.split(' ^ ').slice(1).join(' ^ ')}) <span class="text-white/40">(right-associated power tower)</span>`, detail: 'Tetration repeats exponentiation; evaluate from the top down.' };
         }
-        if (base === 2 && count <= 2) return { value: `2 ↑↑↑ ${count} = ${count === 1 ? '2' : '2 ↑↑ 2 = 4'}`, detail: 'Pentation · exact' };
-        return { value: `${base} ↑↑↑ ${count}`, detail: `Tetration iterated ${count} times · symbolic notation` };
+        if (count === 1) return { value: `${base} ↑↑↑ 1 = ${base}`, expansion: 'One copy of the base.', detail: 'Height 1 is just the base.' };
+        const inner = `${base} ↑↑↑ ${count - 1}`;
+        let parenthesized = `${base} ↑↑ ${base}`;
+        for (let level = 2; level < count; level++) parenthesized = `${base} ↑↑ (${parenthesized})`;
+        return { value: `${base} ↑↑↑ ${count} = ${base} ↑↑ (${inner})`, expansion: `Repeat tetration: ${parenthesized} <span class="text-white/40">(${count} pentation levels)</span>`, detail: `Pentation repeats tetration ${count - 1} times above the starting base.` };
     }
 
     function render() {
@@ -93,7 +102,7 @@ import Layout from '../../layouts/Layout.astro';
         summary.textContent = `Base ${base} · repeat ${count} time${count === 1 ? '' : 's'}`;
         ladder.innerHTML = rungs.map((rung, i) => {
             const result = evaluate(base, count, i);
-            return `<li class="rung" style="--rung-color:${rung.color}"><div class="rung-head"><span class="rung-number">${i + 1}</span><div><div class="font-semibold">${rung.name}</div><div class="rung-equation">${i === 0 ? `${base} × ${count}` : `${base} ${rung.symbol} ${count}`}</div></div></div><div class="rung-result">${result.value}</div><div class="rung-detail">${escapeHtml(result.detail)}</div></li>`;
+            return `<li class="rung" style="--rung-color:${rung.color}"><div class="rung-head"><span class="rung-number">${i + 1}</span><div><div class="font-semibold">${rung.name}</div><div class="rung-equation">${i === 0 ? `${base} × ${count}` : `${base} ${rung.symbol} ${count}`}</div></div></div><div class="rung-result">${result.value}</div><div class="rung-expansion">${result.expansion}</div><div class="rung-detail">${escapeHtml(result.detail)}</div></li>`;
         }).join('');
     }
     baseInput.addEventListener('input', render); countInput.addEventListener('input', render);
