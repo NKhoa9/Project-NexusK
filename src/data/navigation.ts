@@ -23,9 +23,7 @@ export const sections: NavSection[] = [
         items: [
             { label: 'Christmas SP!', href: '/christmas-sp' },
             { label: 'RR embed', href: '/random/rrembed', description: 'You know exactly what this is.' },
-            { label: 'Calculonton', href: '/random/calculonton', description: 'The world’s most advanced calculator™.' },
-            { label: 'Corgi!', href: '/random/image-cdn', description: 'Netlify Image CDN, demonstrated with a very good dog.' },
-            { label: 'Blobs', href: '/random/blobs', description: 'Generate random shapes and store them in Netlify Blobs.' }
+            { label: 'Calculonton', href: '/random/calculonton', description: 'The world’s most advanced calculator™.' }
         ]
     },
     {
